@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PyPath — Login</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0e0f14;
+  --surface: #161820;
+  --surface2: #1e2028;
+  --surface3: #252730;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.14);
+  --text: #e8e9f0;
+  --muted: #7a7d8e;
+  --accent: #7c6af7;
+  --accent2: #a594ff;
+  --green: #3ecf8e;
+  --red: #f55f5f;
+  --yellow: #f5c842;
+  --mono: 'JetBrains Mono', monospace;
+  --sans: 'Sora', sans-serif;
+}
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  overflow: hidden;
+}
+
+/* ── LEFT PANEL ── */
+.left-panel {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  position: relative;
+  overflow: hidden;
+}
+.left-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 60% 50% at 20% 30%, rgba(124,106,247,0.18) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 40% at 80% 70%, rgba(62,207,142,0.10) 0%, transparent 70%);
+  pointer-events: none;
+}
+.grid-bg {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+}
+.brand-content {
+  position: relative;
+  z-index: 1;
+  max-width: 460px;
+}
+.brand-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 48px;
+}
+.brand-icon {
+  width: 44px; height: 44px;
+  background: var(--accent);
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+}
+.brand-name {
+  font-size: 26px; font-weight: 700;
+  letter-spacing: -0.4px;
+}
+.brand-name span { color: var(--accent2); }
+.brand-headline {
+  font-size: 42px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -1px;
+  margin-bottom: 20px;
+}
+.brand-headline .hl { color: var(--accent2); }
+.brand-sub {
+  font-size: 16px;
+  color: var(--muted);
+  line-height: 1.7;
+  margin-bottom: 40px;
+}
+.features {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.feature-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  transition: border-color 0.2s;
+}
+.feature-item:hover { border-color: var(--border2); }
+.feat-icon {
+  font-size: 22px;
+  width: 40px; height: 40px;
+  background: var(--surface2);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.feat-text strong { display: block; font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+.feat-text span { font-size: 12px; color: var(--muted); }
+
+/* ── RIGHT PANEL ── */
+.right-panel {
+  width: 480px;
+  min-width: 440px;
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 40px;
+  position: relative;
+}
+.auth-box {
+  width: 100%;
+  max-width: 380px;
+}
+.auth-tabs {
+  display: flex;
+  background: var(--surface2);
+  border-radius: 10px;
+  padding: 4px;
+  margin-bottom: 32px;
+}
+.auth-tab {
+  flex: 1;
+  padding: 10px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 7px;
+  cursor: pointer;
+  color: var(--muted);
+  transition: all 0.2s;
+  border: none;
+  background: transparent;
+  font-family: var(--sans);
+}
+.auth-tab.active {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 2px 12px rgba(124,106,247,0.4);
+}
+.auth-form { display: none; }
+.auth-form.active { display: block; }
+.form-heading {
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 6px;
+  letter-spacing: -0.3px;
+}
+.form-sub {
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 28px;
+  line-height: 1.5;
+}
+.form-group { margin-bottom: 16px; }
+.form-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  margin-bottom: 7px;
+  text-transform: uppercase;
+}
+.form-input {
+  width: 100%;
+  background: var(--surface2);
+  border: 1.5px solid var(--border2);
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-size: 14px;
+  color: var(--text);
+  font-family: var(--sans);
+  outline: none;
+  transition: all 0.2s;
+}
+.form-input::placeholder { color: var(--muted); }
+.form-input:focus { border-color: var(--accent); background: var(--surface3); }
+.form-input.error { border-color: var(--red); }
+.input-wrap { position: relative; }
+.input-wrap .form-input { padding-right: 44px; }
+.toggle-pw {
+  position: absolute;
+  right: 14px; top: 50%;
+  transform: translateY(-50%);
+  background: none; border: none;
+  color: var(--muted); cursor: pointer;
+  font-size: 16px;
+  display: flex; align-items: center;
+  transition: color 0.15s;
+}
+.toggle-pw:hover { color: var(--text); }
+.form-error {
+  font-size: 12px;
+  color: var(--red);
+  margin-top: 5px;
+  display: none;
+}
+.form-error.show { display: block; }
+.pw-strength {
+  margin-top: 8px;
+  display: none;
+}
+.pw-strength.show { display: block; }
+.pw-bars { display: flex; gap: 4px; margin-bottom: 4px; }
+.pw-bar {
+  flex: 1; height: 3px;
+  background: var(--surface3);
+  border-radius: 2px;
+  transition: background 0.3s;
+}
+.pw-bar.weak { background: var(--red); }
+.pw-bar.medium { background: var(--yellow); }
+.pw-bar.strong { background: var(--green); }
+.pw-label { font-size: 11px; color: var(--muted); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.remember-row {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 22px; margin-top: 4px;
+}
+.remember-label {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 13px; color: var(--muted); cursor: pointer;
+}
+.remember-label input { accent-color: var(--accent); width: 14px; height: 14px; cursor: pointer; }
+.forgot-link {
+  font-size: 13px;
+  color: var(--accent2);
+  text-decoration: none;
+  cursor: pointer;
+}
+.forgot-link:hover { text-decoration: underline; }
+.submit-btn {
+  width: 100%;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 14px;
+  font-size: 15px;
+  font-weight: 600;
+  font-family: var(--sans);
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  position: relative;
+  overflow: hidden;
+}
+.submit-btn:hover { background: var(--accent2); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(124,106,247,0.4); }
+.submit-btn:active { transform: translateY(0); }
+.submit-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+.btn-spinner {
+  width: 18px; height: 18px;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  display: none;
+}
+.submit-btn.loading .btn-spinner { display: block; }
+.submit-btn.loading .btn-text { display: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.divider {
+  display: flex; align-items: center; gap: 12px;
+  margin: 20px 0;
+  font-size: 12px; color: var(--muted);
+}
+.divider::before, .divider::after {
+  content: ''; flex: 1;
+  height: 1px; background: var(--border2);
+}
+.social-btn {
+  width: 100%;
+  background: var(--surface2);
+  border: 1.5px solid var(--border2);
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 13px; font-weight: 600;
+  font-family: var(--sans);
+  color: var(--text);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  transition: all 0.15s;
+  margin-bottom: 10px;
+}
+.social-btn:hover { border-color: rgba(255,255,255,0.25); background: var(--surface3); }
+.social-icon { font-size: 18px; }
+.terms-text {
+  font-size: 11px;
+  color: var(--muted);
+  text-align: center;
+  margin-top: 20px;
+  line-height: 1.6;
+}
+.terms-text a { color: var(--accent2); text-decoration: none; }
+.terms-text a:hover { text-decoration: underline; }
+.global-error {
+  background: rgba(245,95,95,0.1);
+  border: 1px solid rgba(245,95,95,0.3);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 13px;
+  color: var(--red);
+  margin-bottom: 16px;
+  display: none;
+}
+.global-error.show { display: block; }
+.global-success {
+  background: rgba(62,207,142,0.1);
+  border: 1px solid rgba(62,207,142,0.3);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 13px;
+  color: var(--green);
+  margin-bottom: 16px;
+  display: none;
+}
+.global-success.show { display: block; }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed;
+  bottom: 32px; right: 32px;
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 12px;
+  padding: 14px 20px;
+  font-size: 14px;
+  display: flex; align-items: center; gap: 10px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  transform: translateY(80px);
+  opacity: 0;
+  transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  z-index: 100;
+  max-width: 320px;
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 900px) {
+  .left-panel { display: none; }
+  .right-panel { width: 100%; min-width: 0; border-left: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- LEFT BRAND PANEL -->
+<div class="left-panel">
+  <div class="grid-bg"></div>
+  <div class="brand-content">
+    <div class="brand-logo">
+      <div class="brand-icon">🐍</div>
+      <div class="brand-name">Py<span>Path</span></div>
+    </div>
+    <div class="brand-headline">
+      Learn Python.<br>
+      <span class="hl">Get hired faster.</span>
+    </div>
+    <div class="brand-sub">
+      A structured 6-week curriculum with quizzes, XP, and hands-on examples — built for students serious about AI &amp; ML careers.
+    </div>
+    <div class="features">
+      <div class="feature-item">
+        <div class="feat-icon">📚</div>
+        <div class="feat-text">
+          <strong>6 Week Curriculum</strong>
+          <span>From basics to NumPy, Pandas, testing & APIs</span>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feat-icon">🧠</div>
+        <div class="feat-text">
+          <strong>Adaptive Quizzes</strong>
+          <span>Timed quizzes with instant explanations</span>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feat-icon">🏆</div>
+        <div class="feat-text">
+          <strong>XP &amp; Achievements</strong>
+          <span>Gamified progress to keep you motivated</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RIGHT AUTH PANEL -->
+<div class="right-panel">
+  <div class="auth-box">
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">Sign In</button>
+      <button class="auth-tab" id="tab-signup" onclick="switchAuthTab('signup')">Create Account</button>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <div class="auth-form active" id="form-login">
+      <div class="form-heading">Welcome back 👋</div>
+      <div class="form-sub">Sign in to continue your Python journey</div>
+
+      <div class="global-error" id="login-error"></div>
+
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" class="form-input" id="login-email" placeholder="you@example.com" autocomplete="email">
+        <div class="form-error" id="login-email-err">Please enter a valid email</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <div class="input-wrap">
+          <input type="password" class="form-input" id="login-pw" placeholder="Enter your password" autocomplete="current-password">
+          <button class="toggle-pw" onclick="togglePw('login-pw', this)" type="button">👁</button>
+        </div>
+        <div class="form-error" id="login-pw-err">Password is required</div>
+      </div>
+      <div class="remember-row">
+        <label class="remember-label">
+          <input type="checkbox" id="remember-me"> Remember me
+        </label>
+        <span class="forgot-link" onclick="showForgot()">Forgot password?</span>
+      </div>
+      <button class="submit-btn" id="login-btn" onclick="handleLogin()">
+        <span class="btn-text">Sign In →</span>
+        <span class="btn-spinner"></span>
+      </button>
+      <div class="divider">or continue with</div>
+      <button class="social-btn" onclick="handleGuestLogin()">
+        <span class="social-icon">👤</span> Continue as Guest
+      </button>
+      <div class="terms-text">
+        Don't have an account? <span class="forgot-link" onclick="switchAuthTab('signup')">Create one free →</span>
+      </div>
+    </div>
+
+    <!-- SIGNUP FORM -->
+    <div class="auth-form" id="form-signup">
+      <div class="form-heading">Start learning 🚀</div>
+      <div class="form-sub">Create your free account — takes 30 seconds</div>
+
+      <div class="global-error" id="signup-error"></div>
+      <div class="global-success" id="signup-success"></div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">First Name</label>
+          <input type="text" class="form-input" id="signup-fname" placeholder="Moqaddas" autocomplete="given-name">
+          <div class="form-error" id="fname-err">Required</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Last Name</label>
+          <input type="text" class="form-input" id="signup-lname" placeholder="Khan" autocomplete="family-name">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" class="form-input" id="signup-email" placeholder="you@example.com" autocomplete="email">
+        <div class="form-error" id="signup-email-err">Please enter a valid email</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <div class="input-wrap">
+          <input type="password" class="form-input" id="signup-pw" placeholder="Min 8 characters" autocomplete="new-password" oninput="checkPwStrength(this.value)">
+          <button class="toggle-pw" onclick="togglePw('signup-pw', this)" type="button">👁</button>
+        </div>
+        <div class="form-error" id="signup-pw-err">Password must be at least 8 characters</div>
+        <div class="pw-strength" id="pw-strength">
+          <div class="pw-bars">
+            <div class="pw-bar" id="pwb1"></div>
+            <div class="pw-bar" id="pwb2"></div>
+            <div class="pw-bar" id="pwb3"></div>
+            <div class="pw-bar" id="pwb4"></div>
+          </div>
+          <span class="pw-label" id="pw-label">Enter a password</span>
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:22px">
+        <label class="form-label">Confirm Password</label>
+        <div class="input-wrap">
+          <input type="password" class="form-input" id="signup-cpw" placeholder="Repeat password" autocomplete="new-password">
+          <button class="toggle-pw" onclick="togglePw('signup-cpw', this)" type="button">👁</button>
+        </div>
+        <div class="form-error" id="signup-cpw-err">Passwords don't match</div>
+      </div>
+      <button class="submit-btn" id="signup-btn" onclick="handleSignup()">
+        <span class="btn-text">Create Account →</span>
+        <span class="btn-spinner"></span>
+      </button>
+      <div class="terms-text" style="margin-top:14px">
+        By signing up you agree to our <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.<br>
+        Already have an account? <span class="forgot-link" onclick="switchAuthTab('login')">Sign in →</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span id="toast-icon">✅</span>
+  <span id="toast-msg">Success!</span>
+</div>
+
+<script>
+// ── REDIRECT IF ALREADY LOGGED IN ──
+(function() {
+  const session = localStorage.getItem('pypath_session');
+  if (session) {
+    try {
+      const s = JSON.parse(session);
+      if (s && s.userId && s.expires > Date.now()) {
+        window.location.href = 'app.html';
+      }
+    } catch(e) {
+      localStorage.removeItem('pypath_session');
+    }
+  }
+})();
+
+// ── HELPERS ──
+function $(id) { return document.getElementById(id); }
+
+function showToast(msg, type = 'success') {
+  const toast = $('toast');
+  $('toast-icon').textContent = type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️';
+  $('toast-msg').textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3500);
+}
+
+function setLoading(btnId, loading) {
+  const btn = $(btnId);
+  btn.disabled = loading;
+  btn.classList.toggle('loading', loading);
+}
+
+function showError(elId, show = true) {
+  $(elId).classList.toggle('show', show);
+}
+
+function validateEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+function togglePw(inputId, btn) {
+  const input = $(inputId);
+  const show = input.type === 'password';
+  input.type = show ? 'text' : 'password';
+  btn.textContent = show ? '🙈' : '👁';
+}
+
+function switchAuthTab(tab) {
+  $('tab-login').classList.toggle('active', tab === 'login');
+  $('tab-signup').classList.toggle('active', tab === 'signup');
+  $('form-login').classList.toggle('active', tab === 'login');
+  $('form-signup').classList.toggle('active', tab === 'signup');
+  $('login-error').classList.remove('show');
+  $('signup-error').classList.remove('show');
+  $('signup-success').classList.remove('show');
+}
+
+function checkPwStrength(pw) {
+  const el = $('pw-strength');
+  if (!pw) { el.classList.remove('show'); return; }
+  el.classList.add('show');
+
+  let score = 0;
+  if (pw.length >= 8) score++;
+  if (/[A-Z]/.test(pw)) score++;
+  if (/[0-9]/.test(pw)) score++;
+  if (/[^A-Za-z0-9]/.test(pw)) score++;
+
+  const bars = ['pwb1','pwb2','pwb3','pwb4'];
+  const cls = score <= 1 ? 'weak' : score === 2 ? 'medium' : 'strong';
+  const label = score <= 1 ? 'Weak password' : score === 2 ? 'Fair password' : score === 3 ? 'Good password' : 'Strong password ✓';
+  bars.forEach((b, i) => {
+    const el = $(b);
+    el.className = 'pw-bar';
+    if (i < score) el.classList.add(cls);
+  });
+  $('pw-label').textContent = label;
+}
+
+// ── USER STORE (localStorage — swap with Firebase for prod) ──
+function getUsers() {
+  try { return JSON.parse(localStorage.getItem('pypath_users') || '[]'); }
+  catch(e) { return []; }
+}
+
+function saveUsers(users) {
+  localStorage.setItem('pypath_users', JSON.stringify(users));
+}
+
+function hashPw(pw) {
+  // Simple hash for demo — use bcrypt on a real server
+  let h = 0;
+  for (let i = 0; i < pw.length; i++) {
+    h = Math.imul(31, h) + pw.charCodeAt(i) | 0;
+  }
+  return 'h_' + Math.abs(h).toString(36) + pw.length.toString(36);
+}
+
+function createSession(user, remember) {
+  const expires = Date.now() + (remember ? 30 * 24 * 60 * 60 * 1000 : 8 * 60 * 60 * 1000);
+  const session = { userId: user.id, name: user.firstName, email: user.email, expires };
+  localStorage.setItem('pypath_session', JSON.stringify(session));
+}
+
+// ── LOGIN ──
+async function handleLogin() {
+  const email = $('login-email').value.trim();
+  const pw = $('login-pw').value;
+  let valid = true;
+
+  showError('login-email-err', false);
+  showError('login-pw-err', false);
+  $('login-error').classList.remove('show');
+
+  if (!validateEmail(email)) { showError('login-email-err'); valid = false; }
+  if (!pw) { showError('login-pw-err'); valid = false; }
+  if (!valid) return;
+
+  setLoading('login-btn', true);
+  await new Promise(r => setTimeout(r, 900)); // Simulate network
+
+  const users = getUsers();
+  const user = users.find(u => u.email === email && u.pwHash === hashPw(pw));
+
+  setLoading('login-btn', false);
+
+  if (!user) {
+    const el = $('login-error');
+    el.textContent = 'Incorrect email or password. Please try again.';
+    el.classList.add('show');
+    return;
+  }
+
+  createSession(user, $('remember-me').checked);
+  showToast(`Welcome back, ${user.firstName}! 👋`);
+  setTimeout(() => window.location.href = 'app.html', 1000);
+}
+
+// ── SIGNUP ──
+async function handleSignup() {
+  const fname = $('signup-fname').value.trim();
+  const lname = $('signup-lname').value.trim();
+  const email = $('signup-email').value.trim();
+  const pw = $('signup-pw').value;
+  const cpw = $('signup-cpw').value;
+  let valid = true;
+
+  ['fname-err','signup-email-err','signup-pw-err','signup-cpw-err'].forEach(id => showError(id, false));
+  $('signup-error').classList.remove('show');
+  $('signup-success').classList.remove('show');
+
+  if (!fname) { showError('fname-err'); valid = false; }
+  if (!validateEmail(email)) { showError('signup-email-err'); valid = false; }
+  if (pw.length < 8) { showError('signup-pw-err'); valid = false; }
+  if (pw !== cpw) { showError('signup-cpw-err'); valid = false; }
+  if (!valid) return;
+
+  setLoading('signup-btn', true);
+  await new Promise(r => setTimeout(r, 1000));
+
+  const users = getUsers();
+  if (users.find(u => u.email === email)) {
+    const el = $('signup-error');
+    el.textContent = 'An account with this email already exists.';
+    el.classList.add('show');
+    setLoading('signup-btn', false);
+    return;
+  }
+
+  const user = {
+    id: 'u_' + Date.now().toString(36),
+    firstName: fname,
+    lastName: lname,
+    email,
+    pwHash: hashPw(pw),
+    createdAt: Date.now()
+  };
+  users.push(user);
+  saveUsers(users);
+  setLoading('signup-btn', false);
+
+  const el = $('signup-success');
+  el.textContent = `Account created! Welcome to PyPath, ${fname} 🎉`;
+  el.classList.add('show');
+  createSession(user, false);
+  showToast(`Account created! Redirecting...`, 'success');
+  setTimeout(() => window.location.href = 'app.html', 1500);
+}
+
+// ── GUEST LOGIN ──
+function handleGuestLogin() {
+  const guest = {
+    id: 'guest_' + Date.now().toString(36),
+    firstName: 'Guest',
+    lastName: '',
+    email: 'guest@pypath.local',
+    isGuest: true
+  };
+  const session = { userId: guest.id, name: 'Guest', email: guest.email, isGuest: true, expires: Date.now() + 4 * 60 * 60 * 1000 };
+  localStorage.setItem('pypath_session', JSON.stringify(session));
+  showToast('Continuing as guest — progress won\'t be saved');
+  setTimeout(() => window.location.href = 'app.html', 900);
+}
+
+function showForgot() {
+  showToast('Password reset would send an email in production — for this demo, try creating a new account.', 'info');
+}
+
+// ── ENTER KEY SUPPORT ──
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    if ($('form-login').classList.contains('active')) handleLogin();
+    else handleSignup();
+  }
+});
+</script>
+</body>
+</html>
